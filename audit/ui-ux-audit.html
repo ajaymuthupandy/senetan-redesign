@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senetan UI/UX Audit</title>
+<meta name="description" content="Full UI and UX audit of the Senetan Villas & Spa Resort Next.js site, with image and deployment-size optimization notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5efe4; --surface: #f9f6ee; --line: #e1dbd1; --ink: #1f3a30; --muted: #5d6b63;
+  --accent: #c86a4b; --forest: #2b4c3f;
+  --crit: #b3261e; --crit-bg: #fbe4e1; --high: #b45309; --high-bg: #fdecd3;
+  --med: #6b5b1e; --med-bg: #f3ecc9; --low: #3d5a80; --low-bg: #e1e9f3; --ok: #1f6f43; --ok-bg: #dcefe3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111d18; --surface: #182822; --line: #2c3f37; --ink: #ece6da; --muted: #a9b5ad;
+    --accent: #e08a6c; --forest: #8fc0a9;
+    --crit: #ff9b92; --crit-bg: #3d1a17; --high: #f5b26b; --high-bg: #3a2610;
+    --med: #e2cf7e; --med-bg: #333016; --low: #9dbbe3; --low-bg: #1a2638; --ok: #8fd6ac; --ok-bg: #16301f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111d18; --surface: #182822; --line: #2c3f37; --ink: #ece6da; --muted: #a9b5ad;
+  --accent: #e08a6c; --forest: #8fc0a9;
+  --crit: #ff9b92; --crit-bg: #3d1a17; --high: #f5b26b; --high-bg: #3a2610;
+  --med: #e2cf7e; --med-bg: #333016; --low: #9dbbe3; --low-bg: #1a2638; --ok: #8fd6ac; --ok-bg: #16301f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 Jost, system-ui, sans-serif; }
+h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+header.top { padding: 40px 0 24px; border-bottom: 1px solid var(--line); }
+header.top h1 { font-size: clamp(2rem, 4vw, 3rem); }
+header.top p { color: var(--muted); max-width: 70ch; margin: 10px 0 0; }
+.meta { font-size: 14px; color: var(--muted); margin-top: 14px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 24px 0 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.stat b { display: block; font: 500 2rem/1 Newsreader, serif; font-variant-numeric: lining-nums; }
+.stat span { font-size: 14px; color: var(--muted); }
+section { padding: 28px 0 8px; }
+section > h2 { font-size: 1.9rem; margin-bottom: 6px; }
+section > p.lead { color: var(--muted); margin: 0 0 16px; max-width: 75ch; }
+.filters { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters button { font: 500 14px Jost, sans-serif; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: var(--bg); }
+.filters .count { margin-left: auto; font-size: 14px; color: var(--muted); }
+.list { display: grid; gap: 10px; }
+.f { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+.f .sev { grid-row: span 3; align-self: start; font: 600 12px/1 Jost, sans-serif; letter-spacing: .02em; padding: 6px 9px; border-radius: 999px; white-space: nowrap; }
+.sev.critical { color: var(--crit); background: var(--crit-bg); }
+.sev.high { color: var(--high); background: var(--high-bg); }
+.sev.medium { color: var(--med); background: var(--med-bg); }
+.sev.low { color: var(--low); background: var(--low-bg); }
+.sev.fixed { color: var(--ok); background: var(--ok-bg); }
+.sev.partial { color: var(--high); background: var(--high-bg); }
+.f .status { grid-column: 2; font-size: 15px; background: var(--high-bg); border-radius: 10px; padding: 8px 12px; margin: 6px 0 2px; }
+@media (max-width: 560px) { .f .status { grid-column: 1; } }
+.f h3 { font-size: 1.25rem; }
+.f .where { font-size: 14px; color: var(--muted); }
+.f .where code, .f p code, td code { font: 13px ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+.f p { margin: 2px 0 0; }
+.f .fix { color: var(--forest); }
+.f .fix::before { content: "Fix: "; font-weight: 600; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--muted); }
+td.num, th.num { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+tfoot td { font-weight: 600; }
+ul.plain { margin: 6px 0 0; padding-left: 20px; }
+ul.plain li { margin: 4px 0; }
+footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+.hidden { display: none !important; }
+@media (max-width: 560px) {
+  .f { grid-template-columns: 1fr; }
+  .f .sev { grid-row: auto; justify-self: start; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Senetan Villas — UI/UX audit</h1>
+    <p>Every page was opened in a real Chrome (Vercel Labs agent-browser) at 1440×900 desktop and 390×844 mobile, captured full-page, and checked against the source in <code>app/</code> and <code>components/</code>. The findings below cover alignment, spacing, crowded layouts, unsuitable or repeated images, accessibility, SEO and deployment size.</p>
+    <div class="meta">Audited and fixed 16 Oct 2026 · Every issue below is now resolved in the code except the 3 marked “Needs you” · Pages: Home, Villas &amp; Rooms, Packages, Gallery, Contact, 5 room pages, 3 package pages, 404</div>
+    <div class="stats">
+      <div class="stat"><b id="n-total">0</b><span>Issues found</span></div>
+      <div class="stat"><b id="n-fixed">0</b><span>Fixed</span></div>
+      <div class="stat"><b id="n-partial">0</b><span>Need your input</span></div>
+      <div class="stat"><b>18.1→7.2</b><span>MB of images (fixed)</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="filters" role="toolbar" aria-label="Filter findings">
+    <button type="button" data-f="all" aria-pressed="true">All</button>
+    <button type="button" data-f="partial" aria-pressed="false">Needs you</button>
+    <button type="button" data-f="fixed" aria-pressed="false">Fixed</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <section>
+    <h2>1. Images: wrong, repeated or low quality</h2>
+    <p class="lead">This is the biggest visual problem. Several photos don't match their labels, and the same few shots appear on almost every page.</p>
+    <div class="list">
+      <article class="f" data-s="partial" data-orig="high"><span class="sev partial">Needs you</span>
+        <h3>“The Wilis Restaurant” card shows a villa kitchenette</h3>
+        <p class="status">Relabelled to “Dining, your way” with the open-air dining pavilion photo, and the copy names The Wilis honestly. A real photo of The Wilis is still needed: send one and it drops straight into <code>lib/data.ts</code>.</p>
+        <div class="where">Home → Days at Senetan · <code>lib/data.ts</code> experiences[1] uses <code>gallery-4.jpg</code></div>
+        <p>The photo is the in-villa kitchenette and dining table, which also appears in the Welcome collage directly above. It's labelled “Villa dining area” there, so the same image represents two different things on one page. <span class="fix">Use a real photo of The Wilis (tables, forest view). If there isn't one, use a food or table-setting shot.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>Villas &amp; Rooms hero image is a kitchen counter</h3>
+        <div class="where">/room · <code>app/room/page.tsx</code> PageHero <code>villa-pool-2.jpg</code></div>
+        <p>The first image on the rooms page shows a sink and hob, not a room or a villa. <span class="fix">Use an exterior shot that isn't already the home hero, such as <code>family-villa-3.jpg</code> (villa + pool).</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>“Villa with Private Pool” page never shows the pool first</h3>
+        <div class="where">/villa-with-private-pool · cover <code>room-villa-pool.jpg</code></div>
+        <p>The hero, the home card and the listing photo are all a bedroom. The thing the room is named for only shows up further down, in the mosaic. <span class="fix">Make <code>villa-pool-3.jpg</code> or an exterior pool shot the cover. Apply the same idea to Deluxe Pool View, whose cover is a bed too.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>The same 4 photos are used 3–5 times each</h3>
+        <div class="where">Site-wide</div>
+        <p>
+          <code>hero.jpg</code>: home hero, Contact address card, Gallery first tile.
+          <code>villa-pool-1.jpg</code> (outdoor tub): Welcome collage, Home gallery strip, Rooms feature, Villa page, Gallery.
+          <code>villa-pool-2.jpg</code> (kitchen): Rooms hero, Rooms feature, Home gallery, Villa page.
+          <code>sunia-2.jpg</code> (Tirta Empul): Home location, Packages hero, Gallery.
+          <span class="fix">Give each page its own lead image, and drop the Home gallery strip's duplicates of the Welcome collage.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>Low-res photos are stretched into wide tiles, so they look pixelated</h3>
+        <div class="where">/gallery Deluxe Rooms last tile (<code>deluxe-garden-2.jpg</code>, 1000px source) · Wellness last tile (<code>honeymoon-1.jpg</code>, soft source) · <code>components/Mosaic.tsx</code> <code>mdLast</code></div>
+        <p>The “stretch the last tile so the row ends flush” rule turns a 1000px bathroom photo into a 1050px-wide, 3-column banner, and it shows visible blur and blocking. <span class="fix">Only stretch the last tile when its source is at least 1600px wide. Otherwise end the row with a CTA tile (“See the room”) or keep the tiles at a 4:3 ratio.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Yoga photo cropped to a thin strip cuts off the instructor's head</h3>
+        <div class="where">/package Yoga feature · <code>ItemFeature.tsx</code> single thumb uses <code>aspect-[16/7]</code></div>
+        <p><span class="fix">For a single thumbnail, use <code>aspect-[4/3]</code> with <code>object-[center_25%]</code>, or let the main image take both rows.</span></p>
+      </article>
+      <article class="f" data-s="partial" data-orig="medium"><span class="sev partial">Needs you</span>
+        <h3>Spa photo is dark, orange and grainy next to crisp professional room shots</h3>
+        <p class="status">The Spa card now uses the brighter water-blessing photo. The honeymoon costume portrait stays because there is no other honeymoon photo in the assets.</p>
+        <div class="where">Home → Spa &amp; Healing (<code>sunia-1.jpg</code>, 1000×563)</div>
+        <p>The quality gap between the photos makes the experiences row feel uneven. The Honeymoon studio-costume portrait has a different look from everything else on the site too. <span class="fix">Replace both with brighter shots, such as a treatment room or a couple at the pool.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Packages hero is a public temple crowded with tourists</h3>
+        <div class="where">/package hero <code>sunia-2.jpg</code> (1000px source shown ~740px wide, soft on retina)</div>
+        <p>It doesn't sell a private resort package, and it repeats the Home location photo. <span class="fix">Lead with <code>pkg-yoga.jpg</code> or <code>pkg-honeymoon.jpg</code>, which are both high-res.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Mobile hero crop hides the pool</h3>
+        <div class="where">Home hero at 390px · <code>app/page.tsx</code> <code>object-cover</code></div>
+        <p>The portrait crop shows a white wall and a banana leaf, and the heading sits on the busiest part of the frame. <span class="fix">Add <code>object-[60%_center]</code> (or a separate portrait crop) so the pool and villa stay in frame.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>All five room cards on Home are near-identical bed shots</h3>
+        <div class="where">Home → Villas &amp; Rooms grid</div>
+        <p>From a distance the five cards look the same, so nothing tells the rooms apart. <span class="fix">Use each room's most distinctive photo: the pool, the stone bathroom, the garden terrace.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Alignment &amp; spacing</h2>
+    <p class="lead">Your rule for tight vertical gaps between sections is kept. These issues are about horizontal edges, ragged columns and awkward line breaks.</p>
+    <div class="list">
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>Page gutter is 20px on a 1440px screen and 12px on mobile</h3>
+        <div class="where"><code>app/globals.css</code> <code>@utility wrap</code> (<code>padding-inline: .75rem / 1.25rem</code>)</div>
+        <p>The logo, the hero heading and the Book button sit right against the screen edge, which feels cramped. On mobile, the card padding (<code>p-3</code>) puts photos 24px in while headings sit at 12px, so there are two different left edges. <span class="fix">Use <code>1rem</code> on mobile, <code>2rem</code> from md and <code>3rem</code> from xl. This adds no vertical space.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Single-word orphans in headings and intros</h3>
+        <div class="where">Hero “…north of / Ubud” · Rooms intro “pool.” · “away from the / crowds” · package summary “shoot” · footer address “Bali” · card copy “dress.”, “Empul.”</div>
+        <p><span class="fix">Add <code>text-wrap: balance</code> to <code>h1–h3</code> and <code>text-wrap: pretty</code> to <code>p</code> in <code>globals.css</code>.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Ragged right edge in split heroes</h3>
+        <div class="where"><code>PageHero.tsx</code> · <code>[slug]/page.tsx</code></div>
+        <p>On each detail page, the intro is <code>max-w-xl</code>, the spec chips are <code>max-w-lg</code> and the buttons are their natural width, so three right edges stack up at different x-positions. On the room pages the H1 also sits only about 24px under the header while the column is vertically centred. <span class="fix">Use one <code>max-w-xl</code> for the whole text column and let the chips span it.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Sparse text column beside a 440px photo</h3>
+        <div class="where">/contact-us hero (title + 2 lines + 1 button) · /gallery hero</div>
+        <p>This goes against your own rule of no empty space beside taller images. On Gallery, the filter pills wrap so that “Wellness &amp; Celebrations” sits alone on a second row. <span class="fix">On Contact, add the phone, WhatsApp and email chips to the hero (and remove the duplicate “Get in touch” band). On Gallery, shorten the pill labels or let them scroll in one row.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Fact strip blends into the dark hero</h3>
+        <div class="where">Home · <code>facts</code> strip with <code>pt-3</code></div>
+        <p>Four solid forest-green blocks sit 12px under a dark-graded hero, so the two read as one heavy dark mass. “08–20” also doesn't explain itself. <span class="fix">Use ivory chips with forest text, and write “8am–8pm”.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Home Gallery strip runs straight into the footer</h3>
+        <div class="where">Home · Section <code>tone="deep"</code> + footer <code>bg-forest-deep</code></div>
+        <p>The background is the same with no rule between them, so the photos look like part of the footer. <span class="fix">Add a <code>border-t border-cream/10</code> to the footer, or use <code>tone="forest"</code> for the gallery.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>Section action buttons float far from their heading</h3>
+        <div class="where"><code>Section.tsx</code> <code>md:items-end</code></div>
+        <p>“All Rooms” and “View Gallery” sit about 700px to the right, aligned to the last line of the intro. If the intro wraps (“pool.”), the button lines up with an orphan. <span class="fix">Align to <code>md:items-center</code>, or put the action under the intro.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>Uneven card bottoms</h3>
+        <div class="where">/package “How it works” · /room “With every stay” tiles · Rooms hero chip “40–240 m²” wraps on mobile</div>
+        <p><span class="fix">Shorten the copy so lines match, or write “40–240m²” with a non-breaking space.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Congested layouts</h2>
+    <div class="list">
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>Comparison table is unreadable on mobile</h3>
+        <div class="where">/room “Find the right fit” at 390px</div>
+        <p>Only 3 of the 5 columns are visible, and nothing shows the table scrolls. Room names wrap onto 3–4 lines, and “m²” drops onto its own line. <span class="fix">Below md, show each room as a stacked card (name, then a single “150 m² · 2 adults · Pool” line), or hide the View and Best for columns.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Room and package feature cards hold too much</h3>
+        <div class="where"><code>ItemFeature.tsx</code> on /room and /package</div>
+        <p>Each card has a heading, best-for line, paragraph, 4 spec chips, 6 checklist items and 2 buttons beside 3 photos, repeated 5 times. It reads as one long wall. The spec chips also repeat the table directly above. <span class="fix">Keep the story, 2 chips (size, guests) and 3 checklist items here, and leave the full list for the detail page.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Very long mobile pages</h3>
+        <div class="where">Home 11,120px (≈13 screens) · /room 9,773px · /package 6,650px</div>
+        <p>The Rooms page lists every room twice (table, then features). On mobile, the Home Welcome section stacks 2 paragraphs, a tagline, a checklist, 2 buttons and 3 photos. <span class="fix">On mobile, hide the Welcome collage's two small photos and the duplicate checklist. On /room, hide the table below md.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>Footer is dense on mobile</h3>
+        <div class="where"><code>Footer.tsx</code></div>
+        <p>The links are 15px with <code>space-y-1</code>, so each tap target is about 24px tall (the guideline is 44px). “Family Villa with Private / Pool” wraps. 17 links on the home page are under 32px tall. <span class="fix">Use <code>py-1.5</code> on footer links and a single column on mobile.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. UX &amp; conversion</h2>
+    <div class="list">
+      <article class="f" data-s="fixed" data-orig="critical"><span class="sev fixed">Fixed</span>
+        <h3>No booking button on phones once the hero scrolls away</h3>
+        <div class="where"><code>Header.tsx</code> <code>&lt;span className="hidden sm:block"&gt;</code></div>
+        <p>Below 640px the header Book button is hidden, so a guest has to open the menu to book. Book is the site's main action. <span class="fix">Show a compact “Book” pill beside the menu button on every width, or add a sticky bottom booking bar on mobile.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>404 page is Next.js's default black screen</h3>
+        <div class="where">Any bad URL · no <code>app/not-found.tsx</code></div>
+        <p>It's off-brand (black background, Times-style text), with no link home and no search. <span class="fix">Add <code>app/not-found.tsx</code> using PageHero, with buttons to Rooms and Home.</span></p>
+      </article>
+      <article class="f" data-s="partial" data-orig="high"><span class="sev partial">Needs you</span>
+        <h3>Contact form only opens the visitor's email app</h3>
+        <p class="status">The form now has labels, date and guest fields, and posts to <code>/api/contact</code>. To make it send email, add <code>RESEND_API_KEY</code> (free at resend.com) in Vercel → Settings → Environment Variables. Until then it hands the visitor a pre-filled email or WhatsApp message.</p>
+        <div class="where"><code>ContactForm.tsx</code> <code>mailto:</code></div>
+        <p>On phones or desktops with no mail client, nothing happens and the message is lost. The form has no dates or guest-count fields, though the copy asks for them. <span class="fix">Post to a server action or a form service (Formspree, Resend), add date and guest fields, and show a real success state.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Map can render as an empty box</h3>
+        <div class="where">/contact-us “Find us” iframe</div>
+        <p>In testing the Google Maps embed loaded blank, leaving a 440px empty beige panel with no fallback. <span class="fix">Add an “Open in Google Maps” button above it and a static map image behind the iframe.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Inconsistent CTA wording and nav labels</h3>
+        <div class="where">Site-wide</div>
+        <p>“Book now”, “Reserve Now”, “Reserve a Package” and “Book direct” all lead to the same engine, and the casing is mixed (“Book now” vs “Explore Villas”). The nav says “Room” and “Package” but the pages are called “Villas &amp; Rooms” and “Packages”. <span class="fix">Pick one verb (Book) and use sentence case everywhere. Rename the nav items to “Rooms” and “Packages”.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>Desktop dropdowns rely on hover</h3>
+        <div class="where"><code>Header.tsx</code> nav</div>
+        <p>On touch laptops and iPads in landscape (≥1024px), tapping “Room” goes straight to /room, so the sub-menu can't be reached. <span class="fix">Toggle on click for coarse pointers.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>External booking links open a new tab without warning</h3>
+        <div class="where"><code>BookButton.tsx</code></div>
+        <p><span class="fix">Add a small ↗ icon or <code>aria-label="Book now (opens booking site)"</code>.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Accessibility</h2>
+    <div class="list">
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>Form fields have no labels, and the placeholder text is too faint</h3>
+        <div class="where"><code>ContactForm.tsx</code> · <code>placeholder:text-forest/50</code> = 2.45:1</div>
+        <p><span class="fix">Add visible <code>&lt;label&gt;</code>s, and raise the placeholder to <code>forest/70</code>.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="high"><span class="sev fixed">Fixed</span>
+        <h3>Low-contrast small text</h3>
+        <div class="where">Spec labels <code>text-forest/55</code> 2.75:1 · “Best for” <code>text-olive</code> 3.8:1 · table headers <code>forest/60</code> 3.14:1 · “Discover” terracotta on cream 3.27:1 · footer column headings terracotta on deep green 4.1:1</div>
+        <p>All of these fall below the WCAG AA minimum of 4.5:1 for body-size text. <span class="fix">Use <code>forest/75</code> for labels, darken the olive to <code>#6e6248</code>, and use <code>terracotta-dark</code> for Discover links and footer headings.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Closed mobile drawer links can still receive keyboard focus</h3>
+        <div class="where"><code>Header.tsx</code> drawer uses <code>max-h-0</code> only</div>
+        <p><span class="fix">Add <code>inert={!open}</code> (or <code>aria-hidden</code> + <code>tabIndex=-1</code>) to the drawer.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Lightbox doesn't trap or restore focus</h3>
+        <div class="where"><code>Mosaic.tsx</code></div>
+        <p><span class="fix">Focus the close button on open, keep Tab inside the dialog, and return focus to the thumbnail on close.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>Generic alt text</h3>
+        <div class="where">“Senetan Villas gallery 1…5”, “Pool Villas 3”, and Welcome image alt “Private pool villa” on a bathtub photo</div>
+        <p><span class="fix">Add an <code>alt</code> per image in <code>lib/data.ts</code>.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. SEO basics</h2>
+    <div class="list">
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>No sitemap.xml, robots.txt or canonical URLs</h3>
+        <div class="where">Both return 404 · no <code>alternates.canonical</code></div>
+        <p><span class="fix">Add <code>app/sitemap.ts</code> and <code>app/robots.ts</code>, plus <code>alternates: { canonical: "/" }</code> per page.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="medium"><span class="sev fixed">Fixed</span>
+        <h3>Listing pages reuse the site-wide description</h3>
+        <div class="where">/room, /package, /gallery, /contact-us metadata only sets <code>title</code></div>
+        <p><span class="fix">Give each page its own 140–160 character <code>description</code>.</span></p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>No Hotel structured data</h3>
+        <div class="where">Layout</div>
+        <p><span class="fix">Add JSON-LD <code>Hotel</code> (address, phone, priceRange, image) for rich results.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Performance &amp; Vercel storage — done</h2>
+    <p class="lead">These changes are already in the working tree. Image filenames are unchanged, so no code had to change, and every page was re-checked with 0 broken images.</p>
+    <div class="list">
+      <article class="f" data-s="fixed"><span class="sev fixed">Fixed</span>
+        <h3>Logo was a 3840×1200 PNG (626 KB) shown at 48px tall</h3>
+        <div class="where"><code>public/images/logo.png</code></div>
+        <p>It's now 768×240 with a 96-colour palette and transparency kept: <b>28 KB</b>, enough for 3× retina at its display size.</p>
+      </article>
+      <article class="f" data-s="fixed"><span class="sev fixed">Fixed</span>
+        <h3>Photos were 3–4K camera originals at 1–1.3 MB each</h3>
+        <div class="where"><code>public/images/*.jpg</code></div>
+        <p>The hero is now capped at 2400px and everything else at 1920px. All photos are re-encoded as progressive JPEG at quality 80 with metadata stripped. The <code>public/images</code> folder dropped from <b>18.1 MB to 7.2 MB (−60%)</b>. The originals are backed up outside the repo.</p>
+      </article>
+      <article class="f" data-s="fixed"><span class="sev fixed">Fixed</span>
+        <h3>Image optimizer generated far more variants than needed</h3>
+        <div class="where"><code>next.config.ts</code></div>
+        <p>Before, every image was produced as AVIF and WebP × 16 default widths × 2 qualities. Now it's <b>WebP only, 5 device widths + 2 small widths</b>, cached for 31 days. That cuts Vercel image transformations and cache storage by roughly 4–5×.</p>
+      </article>
+      <article class="f" data-s="fixed"><span class="sev fixed">Fixed</span>
+        <h3>Audit files and the asset script are kept out of deploy uploads</h3>
+        <div class="where"><code>.vercelignore</code></div>
+        <p>Added a <code>.vercelignore</code> that excludes <code>/audit</code> and <code>/scripts</code> from CLI deploys.</p>
+      </article>
+      <article class="f" data-s="fixed" data-orig="low"><span class="sev fixed">Fixed</span>
+        <h3>Gallery thumbnails request quality 90</h3>
+        <div class="where"><code>Mosaic.tsx</code>, home gallery strip</div>
+        <p><span class="fix">Use the default 75 for thumbnails and keep 90 only for the lightbox. This roughly halves those transfers.</span></p>
+      </article>
+    </div>
+
+    <h3 style="margin:22px 0 10px;font-size:1.35rem">Image sizes, before → after</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>File</th><th class="num">Before</th><th class="num">After</th><th>Now</th></tr></thead>
+        <tbody>
+          <tr><td>logo.png</td><td class="num">626 KB</td><td class="num">28 KB</td><td>768×240</td></tr>
+          <tr><td>pkg-honeymoon.jpg</td><td class="num">1,336 KB</td><td class="num">375 KB</td><td>1920×1080</td></tr>
+          <tr><td>yoga-1.jpg</td><td class="num">1,317 KB</td><td class="num">317 KB</td><td>1920×1078</td></tr>
+          <tr><td>pkg-yoga.jpg</td><td class="num">1,253 KB</td><td class="num">519 KB</td><td>1920×1459</td></tr>
+          <tr><td>hero.jpg</td><td class="num">1,117 KB</td><td class="num">577 KB</td><td>2400×1600</td></tr>
+          <tr><td>room-family-villa.jpg</td><td class="num">1,097 KB</td><td class="num">407 KB</td><td>1920×1291</td></tr>
+          <tr><td>room-deluxe-garden.jpg</td><td class="num">1,073 KB</td><td class="num">393 KB</td><td>1920×1281</td></tr>
+          <tr><td>honeymoon-1.jpg</td><td class="num">1,012 KB</td><td class="num">284 KB</td><td>1920×1080</td></tr>
+          <tr><td>villa-pool-1.jpg</td><td class="num">1,006 KB</td><td class="num">360 KB</td><td>1920×1280</td></tr>
+          <tr><td>room-villa-pool.jpg</td><td class="num">793 KB</td><td class="num">283 KB</td><td>1920×1281</td></tr>
+          <tr><td>room-bungalow.jpg</td><td class="num">786 KB</td><td class="num">300 KB</td><td>1920×1294</td></tr>
+          <tr><td>gallery-1…4.jpg</td><td class="num">2,385 KB</td><td class="num">879 KB</td><td>1920×1280</td></tr>
+          <tr><td>21 smaller 1000px photos</td><td class="num">~4,600 KB</td><td class="num">~2,700 KB</td><td>unchanged size</td></tr>
+        </tbody>
+        <tfoot><tr><td>Total public/images</td><td class="num">18.1 MB</td><td class="num">7.2 MB</td><td>−60%</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>What still needs you</h2>
+    <ul class="plain">
+      <li><b>Email for the contact form:</b> add <code>RESEND_API_KEY</code> in Vercel. Optionally set <code>CONTACT_FROM</code> to a sender on your verified domain, and <code>CONTACT_TO</code> if enquiries should go somewhere other than reservation@senetan.villas.</li>
+      <li><b>A photo of The Wilis restaurant</b>, plus a brighter spa or honeymoon photo if you have one.</li>
+      <li>Then review the changes and deploy.</li>
+    </ul>
+  </section>
+</div>
+
+<footer><div class="wrap">Senetan Villas &amp; Spa Resort · UI/UX audit · Generated from live browser captures at 1440px and 390px.</div></footer>
+
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.f'));
+  var c = { fixed: 0, partial: 0 };
+  cards.forEach(function (el) { if (c[el.dataset.s] !== undefined) c[el.dataset.s]++; });
+  document.getElementById('n-total').textContent = cards.length;
+  document.getElementById('n-fixed').textContent = c.fixed;
+  document.getElementById('n-partial').textContent = c.partial;
+  var count = document.getElementById('count');
+  var buttons = document.querySelectorAll('.filters button');
+  function apply(f) {
+    var shown = 0;
+    cards.forEach(function (el) { var on = f === 'all' || el.dataset.s === f; el.classList.toggle('hidden', !on); if (on) shown++; });
+    document.querySelectorAll('section').forEach(function (s) {
+      var list = s.querySelector('.list'); if (!list) return;
+      var any = list.querySelector('.f:not(.hidden)');
+      s.classList.toggle('hidden', !any && f !== 'all');
+    });
+    count.textContent = shown + ' finding' + (shown === 1 ? '' : 's');
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === f)); });
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { apply(b.dataset.f); }); });
+  apply('all');
+})();
+</script>
+</body>
+</html>
