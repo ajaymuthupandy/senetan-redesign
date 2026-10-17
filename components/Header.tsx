@@ -21,8 +21,26 @@ export default function Header() {
     document.body.style.overflow = open ? "hidden" : "";
   }, [open]);
 
+  // Slide the header away while scrolling down so it never sits over content; bring it back on scroll up.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setHidden(y > last && y > 80);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-50 bg-forest-deep text-cream shadow-[0_1px_0_rgb(245_239_228/0.08)]">
+    <header
+      className={`sticky top-0 z-50 bg-forest-deep text-cream shadow-[0_1px_0_rgb(245_239_228/0.08)] transition-transform duration-300 ${
+        hidden && !open ? "-translate-y-full" : ""
+      }`}
+    >
       <div className="wrap flex h-20 items-center justify-between gap-4">
         <Link href="/" aria-label="Senetan Villas home" className="shrink-0">
           <Image

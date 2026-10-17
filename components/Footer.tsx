@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { contact, nav, packages, rooms } from "@/lib/data";
+import FooterHeight from "./FooterHeight";
 
 const heading = "font-sans text-lg font-semibold tracking-normal text-terracotta";
 const list = "mt-2 text-[15px] font-medium text-cream/85";
@@ -9,6 +10,7 @@ const link = "inline-block py-1.5 hover:text-terracotta";
 export default function Footer() {
   return (
     <footer className="border-t border-cream/10 bg-forest-deep text-cream">
+      <FooterHeight />
       <div className="wrap grid grid-cols-1 gap-x-6 gap-y-6 py-6 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <Image src="/images/logo.png" alt="Senetan Villas & Spa Resort" width={192} height={60} className="h-10 w-auto" />

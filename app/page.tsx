@@ -194,9 +194,11 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Gallery preview; a light band so the dark sticky header and footer don't blend into it */}
+      {/* Gallery preview; continues the location band (no top padding). On desktop it is at least a screen minus the
+          footer tall, so scrolling to the end shows only the gallery and footer; the photos take the extra height. */}
       <Section
-        tone="cream"
+        tone="sand"
+        className="pt-0! md:pt-4! md:flex md:min-h-[calc(100svh-var(--footer-h,0px))] md:flex-col md:[&>.wrap]:flex md:[&>.wrap]:flex-1 md:[&>.wrap]:flex-col"
         title="Gallery"
         intro="A look around the villas, gardens and spa."
         action={
@@ -205,12 +207,12 @@ export default function Home() {
           </Link>
         }
       >
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:flex-1 md:grid-cols-5">
           {galleryPreview.map((src, i) => (
             <Link
               key={src}
               href="/gallery"
-              className={`group relative aspect-[4/5] overflow-hidden rounded-2xl bg-forest md:aspect-[8/7] ${i === 4 ? "hidden md:block" : ""}`}
+              className={`group relative aspect-[4/5] overflow-hidden rounded-2xl bg-forest md:aspect-auto md:min-h-[150px] ${i === 4 ? "hidden md:block" : ""}`}
             >
               <Image
                 src={src}
