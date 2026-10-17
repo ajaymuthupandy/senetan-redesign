@@ -194,13 +194,13 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Gallery preview; the footer's top rule keeps the two apart */}
+      {/* Gallery preview; a light band so the dark sticky header and footer don't blend into it */}
       <Section
-        tone="deep"
+        tone="cream"
         title="Gallery"
         intro="A look around the villas, gardens and spa."
         action={
-          <Link href="/gallery" className={buttonClass("light")}>
+          <Link href="/gallery" className={buttonClass("dark")}>
             View gallery
           </Link>
         }
